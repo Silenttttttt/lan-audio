@@ -1,0 +1,53 @@
+#!/bin/bash
+# lan-audio switcher — routes sender machine audio to receiver or back to local
+# Installed by setup.sh with config baked in. Edit /usr/local/bin/laptop-audio directly
+# if you need to change IPs or sinks after initial setup.
+
+LOCAL_SINK="__LOCAL_SINK__"
+TUNNEL_SINK="__TUNNEL_SINK__"
+SSH_CMD="sshpass -p __SENDER_PASS__ ssh -o StrictHostKeyChecking=no __SENDER_USER__@__SENDER_IP__"
+
+_set_sink() {
+  local sink="$1"
+  $SSH_CMD "
+    pactl set-default-sink '$sink'
+    pactl list short sink-inputs | awk '{print \$1}' | xargs -I{} pactl move-sink-input {} '$sink' 2>/dev/null
+  " 2>/dev/null
+}
+
+case "$1" in
+  desktop|receiver|on)
+    _set_sink "$TUNNEL_SINK"
+    echo "Laptop audio → Receiver (desktop)"
+    ;;
+  local|off)
+    _set_sink "$LOCAL_SINK"
+    echo "Laptop audio → Laptop speakers"
+    ;;
+  status)
+    DEFAULT=$($SSH_CMD "pactl get-default-sink" 2>/dev/null)
+    if echo "$DEFAULT" | grep -q tunnel; then
+      echo "Currently: Receiver (desktop)"
+    else
+      echo "Currently: Laptop speakers"
+    fi
+    ;;
+  toggle)
+    DEFAULT=$($SSH_CMD "pactl get-default-sink" 2>/dev/null)
+    if echo "$DEFAULT" | grep -q tunnel; then
+      _set_sink "$LOCAL_SINK"
+      echo "Laptop audio → Laptop speakers"
+    else
+      _set_sink "$TUNNEL_SINK"
+      echo "Laptop audio → Receiver (desktop)"
+    fi
+    ;;
+  *)
+    echo "Usage: laptop-audio [desktop|local|status|toggle]"
+    echo ""
+    echo "  desktop  — route laptop audio to receiver machine"
+    echo "  local    — route laptop audio to laptop speakers"
+    echo "  toggle   — switch between desktop and local"
+    echo "  status   — show current routing"
+    ;;
+esac
