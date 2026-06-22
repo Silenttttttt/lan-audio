@@ -55,6 +55,10 @@ Total setup time: ~30 seconds.
 
 The sender loads a `module-tunnel-sink` that appears as a normal audio output device. When set as the default sink, all audio — system sounds, music, video — flows over TCP to the receiver and plays on its output device.
 
+**Why it sounds so good:** PipeWire isn't just streaming raw PCM bytes over the socket — it clock-synchronizes both audio graphs, which is what gives it clean, glitch-free output rather than the drifting and crackling you'd expect from a naive network pipe. Audio at 48kHz stereo is only ~1.5 Mbps, so on a gigabit LAN there's essentially no congestion or jitter to fight. The 100ms buffer exists as a safety net; on a wired connection it almost never needs to fill.
+
+The shell script itself only tells PipeWire which sink to use — once that's set, the shell is out of the picture and PipeWire owns the stream entirely.
+
 Latency defaults to **100ms**, which is comfortable for most home networks. Tune it:
 
 ```bash
