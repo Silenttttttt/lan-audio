@@ -16,8 +16,9 @@ Built on PipeWire's native TCP tunneling — no extra daemons, no virtual cables
 ## Requirements
 
 - Both machines running **PipeWire** with `pipewire-pulse` (standard on Manjaro, Arch, Ubuntu 22.04+)
-- **SSH access** from receiver → sender
-- `sshpass` (installed automatically by `setup.sh` if missing)
+- Both machines on the same LAN
+
+> `setup.sh` configures both machines automatically over SSH. If you'd prefer to configure them manually, see [How it works](#how-it-works) and write the PipeWire config files yourself.
 
 ---
 
